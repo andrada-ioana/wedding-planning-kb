@@ -1,0 +1,115 @@
+% CQ4: Which DJs or live bands play at least one of the couple’s preferred genres
+% (including subgenres) and bring their own sound equipment?
+plays_genre(?Provider, ?ParentGenre) :-
+    plays_genre(?Provider, ?SubGenre),
+    sub_genre_of(?SubGenre, ?ParentGenre).
+
+self_equipped_provider(?Provider) :-
+    entertainment_provider(?Provider),
+    provides_equipment(?Provider, ?Equipment),
+    sound_equipment(?Equipment).
+
+matching_provider_cq4(?Plan, ?Provider) :-
+    has_wedding(?Plan, ?Wedding),
+    has_couple(?Wedding, ?Couple),
+    prefers_genre(?Couple, ?Genre),
+    plays_genre(?Provider, ?Genre),
+    self_equipped_provider(?Provider).
+
+% CQ5: Which mandatory elements are missing from the plan: a venue, a caterer, an officiant, a photographer and, for large weddings, venue parking and at least two security staff?
+has_selected_venue(?Plan) :-
+    selected_venue(?Plan, _).
+
+has_selected_caterer(?Plan) :-
+    selected_caterer(?Plan, _).
+
+has_officiant(?Plan) :-
+    assigned_service(?Plan, ?Service),
+    officiant(?Service).
+
+has_photographer(?Plan) :-
+    assigned_service(?Plan, ?Service),
+    photographer(?Service).
+
+large_wedding_plan(?Plan) :-
+    has_wedding(?Plan, ?Wedding),
+    has_size_category(?Wedding, ?Size),
+    large_size(?Size).
+
+has_venue_parking(?Plan) :-
+    selected_venue(?Plan, ?Venue),
+    has_facility(?Venue, ?Facility),
+    parking_facility(?Facility).
+
+% Report every missing mandatory element for a plan
+missing_element_cq5(?Plan, "venue") :-
+    wedding_plan(?Plan),
+    ~has_selected_venue(?Plan).
+
+missing_element_cq5(?Plan, "caterer") :-
+    wedding_plan(?Plan),
+    ~has_selected_caterer(?Plan).
+
+missing_element_cq5(?Plan, "officiant") :-
+    wedding_plan(?Plan),
+    ~has_officiant(?Plan).
+
+missing_element_cq5(?Plan, "photographer") :-
+    wedding_plan(?Plan),
+    ~has_photographer(?Plan).
+
+missing_element_cq5(?Plan, "parking_facility") :-
+    large_wedding_plan(?Plan),
+    ~has_venue_parking(?Plan).
+
+missing_element_cq5(?Plan, "two_security_staff") :-
+    large_wedding_plan(?Plan),
+    ~has_two_security_cq8(?Plan).
+
+% A plan is complete when it has zero missing elements
+has_missing_element(?Plan) :-
+    missing_element_cq5(?Plan, _).
+
+complete_plan(?Plan) :-
+    wedding_plan(?Plan),
+    ~has_missing_element(?Plan).
+
+
+% CQ8: Does the plan assign at least two distinct security staff?
+has_two_security_cq8(?Plan) :-
+    assigned_service(?Plan, ?Staff1),
+    security_staff(?Staff1),
+    assigned_service(?Plan, ?Staff2),
+    security_staff(?Staff2),
+    ?Staff1 != ?Staff2.
+
+
+% CQ10: Is the plan verified, i.e., complete and free of conflicts?
+conflicting_plan(?Plan) :-
+    dietary_conflict_plan(?Plan).
+
+conflicting_plan(?Plan) :-
+    capacity_conflict_plan(?Plan).
+
+conflicting_plan(?Plan) :-
+    accessibility_conflict_plan(?Plan).
+
+conflicting_plan(?Plan) :-
+    alcohol_conflict_plan(?Plan).
+
+conflicting_plan(?Plan) :-
+    kitchen_conflict_plan(?Plan).
+
+conflicting_plan(?Plan) :-
+    music_conflict_plan(?Plan).
+
+verified_plan(?Plan) :-
+    complete_plan(?Plan),
+    ~conflicting_plan(?Plan).
+
+@output matching_provider_cq4.
+@output missing_element_cq5.
+@output complete_plan.
+@output has_two_security_cq8.
+@output conflicting_plan.
+@output verified_plan.
