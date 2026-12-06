@@ -1,0 +1,78 @@
+% rules.rls - Intensional database (IDB) for the wedding-planning KB
+% Part 1: CQ1, CQ2, CQ3, CQ6, CQ7, CQ9
+% Closed-world semantics: anything not in facts.rls is false, and ~ is
+% negation as failure. Distinct names are distinct individuals (UNA).
+
+% ================= Shared helpers =================
+
+% The couple / guests / venue belonging to a plan
+plan_couple_requirement(?P, ?Req) :- has_wedding(?P, ?W), has_couple(?W, ?C), has_hard_requirement(?C, ?Req) .
+plan_guest_requirement(?P, ?Req) :- has_wedding(?P, ?W), has_guest(?W, ?G), has_dietary_requirement(?G, ?Req) .
+
+% What a venue offers (facilities are individuals, so we look at their type)
+venue_has_kitchen(?V) :- has_facility(?V, ?F), on_site_kitchen(?F) .
+venue_has_wheelchair_access(?V) :- has_facility(?V, ?F), wheelchair_access(?F) .
+venue_has_ceremony_space(?V) :- has_space(?V, ?S), ceremony_space(?S) .
+venue_has_reception_hall(?V) :- has_space(?V, ?S), reception_hall(?S) .
+
+% A venue's capacity is big enough for a wedding's size (large > medium > small)
+capacity_ok(?V, ?W) :- has_capacity_category(?V, ?C), large_size(?C), wedding(?W) .
+capacity_ok(?V, ?W) :- has_capacity_category(?V, ?C), medium_size(?C), has_size_category(?W, ?N), medium_size(?N) .
+capacity_ok(?V, ?W) :- has_capacity_category(?V, ?C), medium_size(?C), has_size_category(?W, ?N), small_size(?N) .
+capacity_ok(?V, ?W) :- has_capacity_category(?V, ?C), small_size(?C), has_size_category(?W, ?N), small_size(?N) .
+
+% ================= CQ1: Which venues suit a given wedding? =================
+% Big enough, and has both a ceremony space and a reception hall.
+suitable_venue(?W, ?V) :- wedding(?W), venue(?V), capacity_ok(?V, ?W),
+                          venue_has_ceremony_space(?V), venue_has_reception_hall(?V) .
+
+% ================= CQ2: Which venues have an indoor backup for an outdoor space? =================
+outdoor_backup(?V, ?Out, ?In) :- has_space(?V, ?Out), outdoor_space(?Out),
+                                 has_backup_space(?Out, ?In), indoor_space(?In) .
+
+% ================= CQ3: Dietary requirements =================
+% Which ingredient types each requirement forbids
+forbidden(?Req, ?I) :- vegetarian_requirement(?Req), meat_ingredient(?I) .
+forbidden(?Req, ?I) :- gluten_free_requirement(?Req), gluten_ingredient(?I) .
+forbidden(?Req, ?I) :- nut_free_requirement(?Req), nut_ingredient(?I) .
+
+menu_ingredient(?M, ?I) :- contains_dish(?M, ?D), has_ingredient(?D, ?I) .
+
+% Conflict: a guest's requirement forbids an ingredient in the selected menu
+dietary_conflict_plan(?P) :- plan_guest_requirement(?P, ?Req), selected_menu(?P, ?M),
+                             menu_ingredient(?M, ?I), forbidden(?Req, ?I) .
+
+% Safe menus via negation as failure - no closure axioms needed (unlike OWL)
+menu_has_meat(?M) :- menu_ingredient(?M, ?I), meat_ingredient(?I) .
+menu_has_gluten(?M) :- menu_ingredient(?M, ?I), gluten_ingredient(?I) .
+menu_has_nuts(?M) :- menu_ingredient(?M, ?I), nut_ingredient(?I) .
+vegetarian_menu(?M) :- menu(?M), ~menu_has_meat(?M) .
+gluten_free_menu(?M) :- menu(?M), ~menu_has_gluten(?M) .
+nut_free_menu(?M) :- menu(?M), ~menu_has_nuts(?M) .
+
+% ================= CQ6: Hard venue conflicts =================
+% Capacity: the venue is too small for the wedding
+capacity_conflict_plan(?P) :- has_wedding(?P, ?W), selected_venue(?P, ?V), ~capacity_ok(?V, ?W) .
+
+% Accessibility: couple needs wheelchair access, venue has none (NAF, no negative assertion needed)
+accessibility_conflict_plan(?P) :- plan_couple_requirement(?P, ?Req), wheelchair_requirement(?Req),
+                                   selected_venue(?P, ?V), ~venue_has_wheelchair_access(?V) .
+
+% Alcohol: couple's alcohol requirement clashes with the venue's alcohol policy
+alcohol_conflict_plan(?P) :- plan_couple_requirement(?P, ?Req), alcohol_free_requirement(?Req),
+                             selected_venue(?P, ?V), has_policy(?V, ?Pol), alcohol_allowed_policy(?Pol) .
+alcohol_conflict_plan(?P) :- plan_couple_requirement(?P, ?Req), alcohol_required_requirement(?Req),
+                             selected_venue(?P, ?V), has_policy(?V, ?Pol), no_alcohol_policy(?Pol) .
+
+% ================= CQ7: Caterer-kitchen compatibility =================
+kitchen_conflict_plan(?P) :- selected_caterer(?P, ?C), on_site_cooking_catering(?C),
+                             selected_venue(?P, ?V), ~venue_has_kitchen(?V) .
+
+% ================= CQ9: Evening music policy =================
+music_booked(?P) :- assigned_service(?P, ?S), dj(?S) .
+music_booked(?P) :- assigned_service(?P, ?S), live_band(?S) .
+has_evening_reception(?P) :- has_wedding(?P, ?W), has_sub_event(?W, ?E), evening_reception(?E) .
+venue_bans_late_music(?V) :- has_policy(?V, ?Pol), no_late_night_music_policy(?Pol) .
+
+music_conflict_plan(?P) :- music_booked(?P), has_evening_reception(?P),
+                           selected_venue(?P, ?V), venue_bans_late_music(?V) .
