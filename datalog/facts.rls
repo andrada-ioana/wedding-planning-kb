@@ -1,0 +1,203 @@
+% facts.rls - Extensional database (EDB) for the wedding-planning KB
+% Generated from wedding_planning.owl. One block per individual:
+% its class(es), then its outgoing relations.
+
+% ---------- Wedding plans ----------
+wedding_plan(planAnnaBen) .
+assigned_service(planAnnaBen, djMax) .
+assigned_service(planAnnaBen, guard1) .
+assigned_service(planAnnaBen, guard2) .
+assigned_service(planAnnaBen, officiant1) .
+assigned_service(planAnnaBen, photographer1) .
+has_wedding(planAnnaBen, weddingAnnaBen) .
+selected_caterer(planAnnaBen, chefOnSiteCatering) .
+selected_menu(planAnnaBen, gardenMenu) .
+selected_venue(planAnnaBen, grandHallVenue) .
+wedding_plan(planCarlaDan) .
+has_wedding(planCarlaDan, weddingCarlaDan) .
+selected_venue(planCarlaDan, hilltopCastleVenue) .
+wedding_plan(planEvaFaisal) .
+has_wedding(planEvaFaisal, weddingEvaFaisal) .
+selected_venue(planEvaFaisal, grandHallVenue) .
+wedding_plan(planGinaHugo) .
+has_wedding(planGinaHugo, weddingGinaHugo) .
+selected_venue(planGinaHugo, cozyBarnVenue) .
+wedding_plan(planIrisJay) .
+has_wedding(planIrisJay, weddingIrisJay) .
+selected_menu(planIrisJay, classicMenu) .
+selected_venue(planIrisJay, grandHallVenue) .
+wedding_plan(planKimLeo) .
+has_wedding(planKimLeo, weddingKimLeo) .
+selected_caterer(planKimLeo, chefOnSiteCatering) .
+selected_venue(planKimLeo, beachClubVenue) .
+wedding_plan(planMiaNoah) .
+assigned_service(planMiaNoah, theEchoBand) .
+has_wedding(planMiaNoah, weddingMiaNoah) .
+selected_venue(planMiaNoah, hilltopCastleVenue) .
+
+% ---------- Weddings ----------
+wedding(weddingAnnaBen) .
+has_couple(weddingAnnaBen, coupleAnnaBen) .
+has_guest(weddingAnnaBen, guestVera) .
+has_size_category(weddingAnnaBen, largeSize) .
+has_sub_event(weddingAnnaBen, ceremonyAnnaBen) .
+has_sub_event(weddingAnnaBen, receptionAnnaBen) .
+wedding(weddingCarlaDan) .
+has_couple(weddingCarlaDan, coupleCarlaDan) .
+has_size_category(weddingCarlaDan, smallSize) .
+wedding(weddingEvaFaisal) .
+has_couple(weddingEvaFaisal, coupleEvaFaisal) .
+has_size_category(weddingEvaFaisal, mediumSize) .
+wedding(weddingGinaHugo) .
+has_couple(weddingGinaHugo, coupleGinaHugo) .
+has_size_category(weddingGinaHugo, largeSize) .
+wedding(weddingIrisJay) .
+has_couple(weddingIrisJay, coupleIrisJay) .
+has_guest(weddingIrisJay, guestGlen) .
+has_size_category(weddingIrisJay, mediumSize) .
+wedding(weddingKimLeo) .
+has_couple(weddingKimLeo, coupleKimLeo) .
+has_size_category(weddingKimLeo, smallSize) .
+wedding(weddingMiaNoah) .
+has_couple(weddingMiaNoah, coupleMiaNoah) .
+has_size_category(weddingMiaNoah, mediumSize) .
+has_sub_event(weddingMiaNoah, receptionMiaNoah) .
+
+% ---------- Couples ----------
+couple(coupleAnnaBen) .
+prefers_genre(coupleAnnaBen, jazz) .
+couple(coupleCarlaDan) .
+has_hard_requirement(coupleCarlaDan, reqWheelchair) .
+couple(coupleEvaFaisal) .
+has_hard_requirement(coupleEvaFaisal, reqAlcoholFree) .
+couple(coupleGinaHugo) .
+couple(coupleIrisJay) .
+couple(coupleKimLeo) .
+couple(coupleMiaNoah) .
+
+% ---------- Guests ----------
+guest(guestGlen) .
+has_dietary_requirement(guestGlen, reqGlutenFree) .
+guest(guestVera) .
+has_dietary_requirement(guestVera, reqVegetarian) .
+
+% ---------- Sub-events ----------
+ceremony(ceremonyAnnaBen) .
+held_in(ceremonyAnnaBen, gardenLawn) .
+reception(receptionAnnaBen) .
+evening_reception(receptionAnnaBen) .
+held_in(receptionAnnaBen, mainHall) .
+reception(receptionMiaNoah) .
+evening_reception(receptionMiaNoah) .
+
+% ---------- Venues ----------
+venue(beachClubVenue) .
+has_capacity_category(beachClubVenue, mediumSize) .
+has_facility(beachClubVenue, beachClubParking) .
+venue(cozyBarnVenue) .
+has_capacity_category(cozyBarnVenue, smallSize) .
+has_facility(cozyBarnVenue, barnKitchen) .
+venue(grandHallVenue) .
+has_capacity_category(grandHallVenue, largeSize) .
+has_facility(grandHallVenue, grandHallKitchen) .
+has_facility(grandHallVenue, grandHallParking) .
+has_facility(grandHallVenue, grandHallRamp) .
+has_policy(grandHallVenue, alcoholAllowedPolicy) .
+has_policy(grandHallVenue, lateMusicAllowedPolicy) .
+has_space(grandHallVenue, gardenLawn) .
+has_space(grandHallVenue, mainHall) .
+venue(hilltopCastleVenue) .
+has_capacity_category(hilltopCastleVenue, mediumSize) .
+has_facility(hilltopCastleVenue, castleParking) .
+has_policy(hilltopCastleVenue, noAlcoholPolicy) .
+has_policy(hilltopCastleVenue, noLateMusicPolicy) .
+
+% ---------- Spaces ----------
+ceremony_space(gardenLawn) .
+outdoor_space(gardenLawn) .
+has_backup_space(gardenLawn, mainHall) .
+indoor_space(mainHall) .
+reception_hall(mainHall) .
+
+% ---------- Facilities ----------
+on_site_kitchen(barnKitchen) .
+parking_facility(beachClubParking) .
+parking_facility(castleParking) .
+on_site_kitchen(grandHallKitchen) .
+parking_facility(grandHallParking) .
+wheelchair_access(grandHallRamp) .
+
+% ---------- Venue policies ----------
+alcohol_allowed_policy(alcoholAllowedPolicy) .
+late_night_music_allowed_policy(lateMusicAllowedPolicy) .
+no_alcohol_policy(noAlcoholPolicy) .
+no_late_night_music_policy(noLateMusicPolicy) .
+
+% ---------- Size categories ----------
+large_size(largeSize) .
+medium_size(mediumSize) .
+small_size(smallSize) .
+
+% ---------- Requirements ----------
+alcohol_free_requirement(reqAlcoholFree) .
+gluten_free_requirement(reqGlutenFree) .
+vegetarian_requirement(reqVegetarian) .
+wheelchair_requirement(reqWheelchair) .
+
+% ---------- Menus ----------
+menu(classicMenu) .
+contains_dish(classicMenu, almondCake) .
+contains_dish(classicMenu, breadBasket) .
+contains_dish(classicMenu, chickenCurry) .
+menu(gardenMenu) .
+contains_dish(gardenMenu, caprese) .
+contains_dish(gardenMenu, tomatoRisotto) .
+
+% ---------- Dishes ----------
+dish(almondCake) .
+has_ingredient(almondCake, almond) .
+has_ingredient(almondCake, wheatFlour) .
+dish(breadBasket) .
+has_ingredient(breadBasket, wheatFlour) .
+dish(caprese) .
+has_ingredient(caprese, basil) .
+has_ingredient(caprese, mozzarella) .
+has_ingredient(caprese, tomato) .
+dish(chickenCurry) .
+has_ingredient(chickenCurry, chicken) .
+has_ingredient(chickenCurry, rice) .
+dish(tomatoRisotto) .
+has_ingredient(tomatoRisotto, rice) .
+has_ingredient(tomatoRisotto, tomato) .
+
+% ---------- Ingredients ----------
+nut_ingredient(almond) .
+safe_ingredient(basil) .
+meat_ingredient(chicken) .
+safe_ingredient(mozzarella) .
+safe_ingredient(rice) .
+safe_ingredient(tomato) .
+gluten_ingredient(wheatFlour) .
+
+% ---------- Services ----------
+on_site_cooking_catering(chefOnSiteCatering) .
+delivery_catering(deliveryCatering1) .
+dj(djMax) .
+plays_genre(djMax, jazz) .
+provides_equipment(djMax, djMaxSpeakers) .
+security_staff(guard1) .
+security_staff(guard2) .
+officiant(officiant1) .
+photographer(photographer1) .
+live_band(theEchoBand) .
+plays_genre(theEchoBand, indieRock) .
+
+% ---------- Equipment ----------
+sound_equipment(djMaxSpeakers) .
+
+% ---------- Music genres ----------
+music_genre(classical) .
+music_genre(indieRock) .
+sub_genre_of(indieRock, rock) .
+music_genre(jazz) .
+music_genre(rock) .
