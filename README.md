@@ -14,9 +14,9 @@ Both versions contain the same 76 individuals and 7 test plans, and answer the s
 | `wedding_planning.owl` | OWL 2 DL ontology: TBox (classes, properties, defined conflict classes) and ABox (76 individuals). Open it in Protégé desktop. |
 | `datalog/facts.rls` | Datalog facts (EDB): the same 76 individuals as the ontology, with identical names, one block per individual. |
 | `datalog/rules.rls` | Datalog rules (IDB) for CQ1–CQ10, including the conflict predicates and `verified_plan`. |
-| `benchmarks/benchmark_results.md` | Answers of both systems per CQ and the 5-run runtime comparison. |
-| `benchmarks/benchmark_runs.csv` | Raw timing data. |
-| `benchmarks/benchmark.py` | Script that reproduces the benchmark. |
+| `benchmark/benchmark_results.md` | Answers of both systems per CQ and the 5-run runtime comparison. |
+| `benchmark/benchmark_runs.csv` | Raw timing data. |
+| `benchmark/benchmark.py` | Script that reproduces the benchmark. |
 
 ## Test plans
 
@@ -39,7 +39,7 @@ Both versions contain the same 76 individuals and 7 test plans, and answer the s
 **Benchmark:** with Python 3, Java and the packages `owlready2` and `nemo-python` installed, run
 
 ```
-python benchmarks/benchmark.py wedding_planning.owl datalog/facts.rls datalog/rules.rls benchmarks/
+python benchmark/benchmark.py wedding_planning.owl datalog/facts.rls datalog/rules.rls benchmark/
 ```
 
 ## Conventions
